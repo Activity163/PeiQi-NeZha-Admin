@@ -18,26 +18,18 @@ export const SettingsTab = ({ className }: { className?: string }) => {
     const navRef = useRef<HTMLElement>(null)
 
     const isAdmin = profile?.role === 0
-    const access: SettingsPage[] = [
-        { to: "/dashboard/settings/api-tokens", label: t("ApiTokens") },
-        { to: "/dashboard/settings/mcp-oauth", label: t("MCPOAuthManager.Title") },
-    ]
     const groups: SettingsPage[][] = isAdmin
         ? [
               [
                   { to: "/dashboard/settings", label: t("Settings") },
-                  { to: "/dashboard/settings/frontends", label: t("FrontendManager.Tab") },
-                  { to: "/dashboard/settings/backup", label: t("Backup.Tab") },
                   { to: "/dashboard/settings/database", label: t("Database.Tab") },
               ],
               [
-                  { to: "/dashboard/settings/user", label: t("User") },
                   { to: "/dashboard/settings/online-user", label: t("OnlineUser") },
                   { to: "/dashboard/settings/waf", label: t("WAF") },
               ],
-              access,
           ]
-        : [access]
+        : []
 
     // On a narrow screen the current page may sit beyond the visible part.
     useEffect(() => {

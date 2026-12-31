@@ -1,52 +1,15 @@
-import { Oauth2RequestType, getOauth2RedirectURL, unbindOauth2 } from "@/api/oauth2"
-import { getProfile } from "@/api/user"
 import { ProfileCard } from "@/components/profile"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { OAuthProviderIcon } from "@/components/ui/icon"
 import { useMainStore } from "@/hooks/useMainStore"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { useServer } from "@/hooks/useServer"
-import useSetting from "@/hooks/useSetting"
 import { Boxes, Server } from "lucide-react"
-import { useEffect } from "react"
-import { toast } from "sonner"
 
 export default function ProfilePage() {
-    const { profile, setProfile } = useMainStore()
+    const { profile } = useMainStore()
     const { servers, serverGroups } = useServer()
-    const { data: settingData } = useSetting()
     const isDesktop = useMediaQuery("(min-width: 890px)")
-
-    useEffect(() => {
-        const oauth2 = new URLSearchParams(window.location.search).get("oauth2")
-        if (oauth2) {
-            getProfile().then((profile) => {
-                setProfile(profile)
-            })
-            window.history.replaceState({}, document.title, window.location.pathname)
-        }
-    }, [setProfile])
-
-    const bindO2 = async (provider: string) => {
-        try {
-            const redirectUrl = await getOauth2RedirectURL(provider, Oauth2RequestType.BIND)
-            window.location.assign(redirectUrl.redirect!)
-        } catch (error: any) {
-            toast.error(error.message)
-        }
-    }
-
-    const unbindO2 = async (provider: string) => {
-        try {
-            await unbindOauth2(provider)
-            const profile = await getProfile()
-            setProfile(profile)
-        } catch (error: any) {
-            toast.error(error.message)
-        }
-    }
 
     return (
         profile && (
@@ -100,51 +63,6 @@ export default function ProfilePage() {
                             </CardContent>
                         </Card>
 
-                        <Card className="w-full">
-                            <CardHeader>
-                                <CardTitle className="flex gap-2 text-xl items-center">
-                                    <Boxes /> Oauth2 bindings
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="text-lg font-semibold">
-                                {settingData?.config?.oauth2_providers?.map((provider) => (
-                                    <div
-                                        key={provider}
-                                        className="flex justify-between items-center flex-wrap gap-2"
-                                    >
-                                        <section className="flex gap-2 items-center">
-                                            <OAuthProviderIcon
-                                                provider={provider}
-                                                className="size-4 text-muted-foreground"
-                                            />
-                                            <p>{provider}: </p>
-                                            {profile.oauth2_bind?.[provider.toLowerCase()] && (
-                                                <p className=" bg-muted px-1.5 py-0.5 text-sm rounded-full">
-                                                    {profile.oauth2_bind?.[provider.toLowerCase()]}
-                                                </p>
-                                            )}
-                                        </section>
-                                        {profile.oauth2_bind?.[provider.toLowerCase()] ? (
-                                            <Button
-                                                className="w-fit bg-red-600 hover:bg-red-500 dark:text-white rounded-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] my-1"
-                                                size="sm"
-                                                onClick={() => unbindO2(provider)}
-                                            >
-                                                Unbind
-                                            </Button>
-                                        ) : (
-                                            <Button
-                                                className="my-1"
-                                                size="sm"
-                                                onClick={() => bindO2(provider)}
-                                            >
-                                                Bind
-                                            </Button>
-                                        )}
-                                    </div>
-                                ))}
-                            </CardContent>
-                        </Card>
                     </div>
                 </div>
             </div>

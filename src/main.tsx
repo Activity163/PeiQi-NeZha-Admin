@@ -18,8 +18,6 @@ import LoginPage from "./routes/login"
 import ServerPage from "./routes/server"
 import ServicePage from "./routes/service"
 import { TerminalPage } from "./components/terminal"
-import DDNSPage from "./routes/ddns"
-import NATPage from "./routes/nat"
 import NotificationGroupPage from "./routes/notification-group"
 import ServerGroupPage from "./routes/server-group"
 import AlertRulePage from "./routes/alert-rule"
@@ -27,15 +25,8 @@ import NotificationPage from "./routes/notification"
 import OnlineUserPage from "./routes/online-user"
 import ProfilePage from "./routes/profile"
 import SettingsPage from "./routes/settings"
-import TransferPage from "./routes/transfer"
-import UserPage from "./routes/user"
 import WAFPage from "./routes/waf"
-import ApiTokensPage from "./routes/api-tokens"
-import FrontendsPage from "./routes/frontends"
-import BackupPage from "./routes/backup"
 import DatabasePage from "./routes/database"
-import MCPOAuthAuthorizePage from "./routes/mcp-oauth-authorize"
-import MCPOAuthManagementPage from "./routes/mcp-oauth-management"
 
 const router = createBrowserRouter([
     {
@@ -49,7 +40,6 @@ const router = createBrowserRouter([
         ),
         errorElement: <ErrorPage />,
         children: [
-            { path: "/dashboard/mcp/authorize", element: <MCPOAuthAuthorizePage /> },
             {
                 path: "/dashboard/login",
                 element: <LoginPage />,
@@ -89,14 +79,6 @@ const router = createBrowserRouter([
                         <AlertRulePage />
                     </NotificationProvider>
                 ),
-            },
-            {
-                path: "/dashboard/ddns",
-                element: <DDNSPage />,
-            },
-            {
-                path: "/dashboard/nat",
-                element: <NATPage />,
             },
             {
                 path: "/dashboard/server-group",
@@ -143,20 +125,8 @@ const router = createBrowserRouter([
                 ),
             },
             {
-                path: "/dashboard/settings/frontends",
-                element: <FrontendsPage />,
-            },
-            {
-                path: "/dashboard/settings/backup",
-                element: <BackupPage />,
-            },
-            {
                 path: "/dashboard/settings/database",
                 element: <DatabasePage />,
-            },
-            {
-                path: "/dashboard/settings/user",
-                element: <UserPage />,
             },
             {
                 path: "/dashboard/settings/waf",
@@ -165,18 +135,6 @@ const router = createBrowserRouter([
             {
                 path: "/dashboard/settings/online-user",
                 element: <OnlineUserPage />,
-            },
-            {
-                path: "/dashboard/settings/api-tokens",
-                element: <ApiTokensPage />,
-            },
-            {
-                path: "/dashboard/settings/mcp-oauth",
-                element: <MCPOAuthManagementPage />,
-            },
-            {
-                path: "/dashboard/transfer",
-                element: <TransferPage />,
             },
         ],
     },

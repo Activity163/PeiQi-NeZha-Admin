@@ -1,6 +1,5 @@
 import { revokeServerSession } from "@/api/api"
 import { getProfile, login as loginRequest } from "@/api/user"
-import { clearMCPOAuthReturn, consumeMCPOAuthReturn } from "@/lib/mcp-oauth-navigation"
 import { AuthContextProps } from "@/types"
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -13,7 +12,6 @@ const AuthContext = createContext<AuthContextProps>({
     profile: undefined,
     loading: true,
     login: () => {},
-    loginOauth2: () => {},
     logout: () => {},
 })
 
@@ -63,7 +61,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 authEpoch.current++
                 user.role = normalizeRole(user.role)
                 setProfile(user)
-                navigate(consumeMCPOAuthReturn())
+                navigate("/dashboard")
             } catch (error: any) {
                 const msg = error?.message
                 if (msg === "ApiErrorUnauthorized" || msg === "Unauthorized") {
@@ -80,22 +78,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         [navigate, setProfile, t],
     )
 
-    const loginOauth2 = useCallback(async () => {
-        try {
-            const user = await getProfile()
-            authEpoch.current++
-            user.role = normalizeRole(user.role)
-            setProfile(user)
-            // Remove the provider callback flag before navigation, otherwise
-            // cleanup would strip the new MCP authorization query parameters.
-            window.history.replaceState({}, document.title, window.location.pathname)
-            navigate(consumeMCPOAuthReturn())
-        } catch (error: any) {
-            toast(error.message)
-        } finally {
-            setLoading(false)
-        }
-    }, [navigate, setProfile])
 
     // 吊销请求在后端慢的时候要等几秒，用户可能会再点一次登出。
     // 进行中的登出只做一遍：重复点击拿到的是同一个 promise，不会重复发请求；
@@ -112,7 +94,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             toast.error(t("LogoutFailed"))
             return
         }
-        clearMCPOAuthReturn()
+        
         authEpoch.current++
         // Non-HttpOnly cookies of older dashboards are still cleared here.
         document.cookie.split(";").forEach(function (c) {
@@ -141,11 +123,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             profile,
             loading,
             login,
-            loginOauth2,
             logout,
             loggingOut,
         }),
-        [profile, loading, login, loginOauth2, logout, loggingOut],
+        [profile, loading, login, logout, loggingOut],
     )
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -141,6 +141,8 @@ const generateCommand = (
         `NZ_SERVER=${install_host}`,
         `NZ_TLS=${tls || false}`,
         `NZ_CLIENT_SECRET=${agent_secret}`,
+        `NZ_DISABLE_AUTO_UPDATE=true`,
+        `NZ_DISABLE_NAT=true`,
     ]
     if (uuid) envParts.push(`NZ_UUID=${uuid}`)
     const env = envParts.join(" ")
@@ -149,6 +151,8 @@ const generateCommand = (
         `$env:NZ_SERVER="${install_host}";`,
         `$env:NZ_TLS="${tls || false}";`,
         `$env:NZ_CLIENT_SECRET="${agent_secret}";`,
+        `$env:NZ_DISABLE_AUTO_UPDATE="true";`,
+        `$env:NZ_DISABLE_NAT="true";`,
     ]
     if (uuid) envWinParts.push(`$env:NZ_UUID="${uuid}";`)
     const env_win = envWinParts.join("")
@@ -156,10 +160,10 @@ const generateCommand = (
     switch (type) {
         case OSTypes.Linux:
         case OSTypes.macOS: {
-            return `curl -L https://raw.githubusercontent.com/nezhahq/scripts/main/agent/install.sh -o agent.sh && chmod +x agent.sh && env ${env} ./agent.sh`
+            return `curl -L https://raw.githubusercontent.com/Activity163/PeiQi-NeZha-Agent/main/script/install.sh -o agent.sh && chmod +x agent.sh && env ${env} ./agent.sh`
         }
         case OSTypes.Windows: {
-            return `${env_win} [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Ssl3 -bor [Net.SecurityProtocolType]::Tls -bor [Net.SecurityProtocolType]::Tls11 -bor [Net.SecurityProtocolType]::Tls12;set-ExecutionPolicy RemoteSigned;Invoke-WebRequest https://raw.githubusercontent.com/nezhahq/scripts/main/agent/install.ps1 -OutFile C:\\install.ps1;powershell.exe C:\\install.ps1`
+            return `${env_win} [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Ssl3 -bor [Net.SecurityProtocolType]::Tls -bor [Net.SecurityProtocolType]::Tls11 -bor [Net.SecurityProtocolType]::Tls12;set-ExecutionPolicy RemoteSigned;Invoke-WebRequest https://raw.githubusercontent.com/Activity163/PeiQi-NeZha-Agent/main/script/install.ps1 -OutFile C:\\install.ps1;powershell.exe C:\\install.ps1`
         }
         default: {
             throw new Error(`Unknown OS: ${type}`)

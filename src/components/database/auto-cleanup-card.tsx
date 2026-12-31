@@ -22,7 +22,6 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { ReactNode, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link } from "react-router-dom"
 import { toast } from "sonner"
 
 interface AutoCleanupCardProps {
@@ -212,11 +211,6 @@ export function AutoCleanupCard({
                                     })}
                                 </p>
                                 <p>{t("Database.Confirm.Irreversible")}</p>
-                                <p>
-                                    <Link to="/dashboard/settings/backup" className="underline">
-                                        {t("Database.Confirm.GoBackup")}
-                                    </Link>
-                                </p>
                             </div>
                         </AlertDialogDescription>
                     </AlertDialogHeader>

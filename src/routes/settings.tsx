@@ -32,12 +32,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
-import { Link, Navigate } from "react-router-dom"
+import { Navigate } from "react-router-dom"
 import { toast } from "sonner"
 import { z } from "zod"
 
 const settingFormSchema = z.object({
-    dns_servers: asOptionalField(z.string()),
     ignored_ip_notification: asOptionalField(z.string()),
     ip_change_notification_group_id: z.coerce.number().int().min(0),
     cover: z.coerce.number().int().min(1),
@@ -47,7 +46,6 @@ const settingFormSchema = z.object({
     install_host: asOptionalField(z.string()),
     dashboard_host: asOptionalField(z.string()),
     reserved_hosts: asOptionalField(z.string()),
-    nat_member_domains: z.string(),
     custom_code: asOptionalField(z.string()),
     custom_code_dashboard: asOptionalField(z.string()),
     web_real_ip_header: asOptionalField(z.string()),
@@ -56,7 +54,6 @@ const settingFormSchema = z.object({
     tls: asOptionalField(z.boolean()),
     enable_ip_change_notification: asOptionalField(z.boolean()),
     enable_plain_ip_in_notification: asOptionalField(z.boolean()),
-    enable_mcp: asOptionalField(z.boolean()),
 })
 
 export default function SettingsPage() {
@@ -71,10 +68,6 @@ export default function SettingsPage() {
     })) || [{ value: "", label: "" }]
 
     const isAdmin = profile?.role === 0
-    const activeTheme = config?.frontend_templates?.find(
-        (template) => !template.is_admin && template.path === config?.config?.user_template,
-    )
-
     // 所有 hooks 必须在条件 return 之前调用，否则违反 rules-of-hooks。
     const form = useForm({
         resolver: zodResolver(settingFormSchema) as any,
@@ -84,13 +77,11 @@ export default function SettingsPage() {
                   // 兼容尚未包含 online_stats_days 的旧后端：字段缺省时回退
                   // 默认值，避免必填校验拦截其他设置的提交
                   online_stats_days: config.config?.online_stats_days ?? 7,
-                  nat_member_domains: (config.config?.nat_member_domains ?? []).join("\n"),
               }
             : {
                   ip_change_notification_group_id: 0,
                   cover: 1,
                   online_stats_days: 7,
-                  nat_member_domains: "",
                   site_name: "",
                   language: "",
               },
@@ -105,7 +96,6 @@ export default function SettingsPage() {
             form.reset({
                 ...config.config,
                 online_stats_days: config.config?.online_stats_days ?? 7,
-                nat_member_domains: (config.config?.nat_member_domains ?? []).join("\n"),
             })
         }
     }, [config?.config, form])
@@ -114,7 +104,7 @@ export default function SettingsPage() {
         return null
     }
     if (!isAdmin) {
-        return <Navigate to="/dashboard/settings/api-tokens" replace />
+        return <Navigate to="/dashboard" replace />
     }
 
     const onSubmit = async (values: any) => {
@@ -124,11 +114,6 @@ export default function SettingsPage() {
                 // The backend requires the theme; send the one the frontend
                 // page last saved, never a stale form value.
                 user_template: config?.config?.user_template || "user-dist",
-                // Send [] when cleared: omitting the field preserves the server's previous policy.
-                nat_member_domains: values.nat_member_domains
-                    .split("\n")
-                    .map((domain: string) => domain.trim())
-                    .filter(Boolean),
             })
             form.reset()
             await mutate()
@@ -191,41 +176,6 @@ export default function SettingsPage() {
                                 </FormItem>
                             )}
                         />
-                        {/* The theme is chosen on the frontend page, which also installs
-                            and rolls back themes; a second picker here duplicated it. */}
-                        <div className="space-y-2" data-testid="settings-user-theme">
-                            <Label>{t("Theme")}</Label>
-                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
-                                <div className="flex flex-wrap items-center gap-2 text-sm">
-                                    <span className="font-medium">
-                                        {activeTheme?.name ?? config?.config?.user_template}
-                                    </span>
-                                    {activeTheme?.author && (
-                                        <span className="text-muted-foreground">
-                                            {t("Author")}: {activeTheme.author}
-                                        </span>
-                                    )}
-                                    {activeTheme && (
-                                        <span
-                                            className={
-                                                activeTheme.is_official
-                                                    ? "rounded-md bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800"
-                                                    : "rounded-md bg-red-100 px-1.5 py-0.5 text-xs text-red-800"
-                                            }
-                                        >
-                                            {activeTheme.is_official
-                                                ? t("Official")
-                                                : t("Community")}
-                                        </span>
-                                    )}
-                                </div>
-                                <Button asChild variant="outline" size="sm">
-                                    <Link to="/dashboard/settings/frontends">
-                                        {t("FrontendManager.ManageThemes")}
-                                    </Link>
-                                </Button>
-                            </div>
-                        </div>
                         <FormField
                             control={form.control}
                             name="custom_code"
@@ -295,20 +245,6 @@ export default function SettingsPage() {
                         />
                         <FormField
                             control={form.control}
-                            name="nat_member_domains"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{t("NATMemberDomains")}</FormLabel>
-                                    <FormControl>
-                                        <Textarea placeholder="tunnel.example.com" {...field} />
-                                    </FormControl>
-                                    <FormDescription>{t("NATMemberDomainsHint")}</FormDescription>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
                             name="tls"
                             render={({ field }) => (
                                 <FormItem className="flex items-center space-x-2">
@@ -320,23 +256,6 @@ export default function SettingsPage() {
                                             />
                                             <Label className="text-sm">{t("ConfigTLS")}</Label>
                                         </div>
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="dns_servers"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>
-                                        {t("CustomPublicDNSNameserversforDDNS") +
-                                            " " +
-                                            t("SeparateWithComma")}
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Input {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -515,24 +434,6 @@ export default function SettingsPage() {
                                             <Label className="text-sm">
                                                 {t("FullIPNotification")}
                                             </Label>
-                                        </div>
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="enable_mcp"
-                            render={({ field }) => (
-                                <FormItem className="flex items-center space-x-2">
-                                    <FormControl>
-                                        <div className="flex items-center gap-2">
-                                            <Checkbox
-                                                checked={field.value}
-                                                onCheckedChange={field.onChange}
-                                            />
-                                            <Label className="text-sm">{t("EnableMCP")}</Label>
                                         </div>
                                     </FormControl>
                                     <FormMessage />

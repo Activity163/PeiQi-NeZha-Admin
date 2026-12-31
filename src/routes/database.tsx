@@ -53,7 +53,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { cn } from "@/lib/utils"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, Navigate } from "react-router-dom"
+import { Navigate } from "react-router-dom"
 import { toast } from "sonner"
 import useSWR, { useSWRConfig } from "swr"
 
@@ -312,7 +312,7 @@ export default function DatabasePage() {
     }, [restartActive])
 
     if (loading) return null
-    if (!isAdmin) return <Navigate to="/dashboard/settings/api-tokens" replace />
+    if (!isAdmin) return <Navigate to="/dashboard" replace />
 
     const data = usage.data
     const deletable = est?.estimate?.deletable_rows ?? 0
@@ -976,14 +976,6 @@ export default function DatabasePage() {
                                                 <p>{t("Database.Confirm.RestartRequirement")}</p>
                                             </>
                                         )}
-                                        <p>
-                                            <Link
-                                                to="/dashboard/settings/backup"
-                                                className="underline"
-                                            >
-                                                {t("Database.Confirm.GoBackup")}
-                                            </Link>
-                                        </p>
                                     </div>
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
