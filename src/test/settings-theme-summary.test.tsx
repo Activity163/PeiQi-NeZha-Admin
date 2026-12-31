@@ -54,14 +54,14 @@ async function renderPage() {
     })
 }
 
-test("system settings show the active theme and send users to the frontend page to change it", async () => {
+test("system settings no longer offer theme management after the frontends page was removed", async () => {
     await renderPage()
     expect(screen.queryByText("SelectTheme")).toBeNull()
-    const summary = screen.getByTestId("settings-user-theme")
-    expect(summary.textContent).toContain("Community Theme")
-    expect(summary.textContent).toContain("Community")
-    const link = screen.getByRole("link", { name: "FrontendManager.ManageThemes" })
-    expect(link.getAttribute("href")).toBe("/dashboard/settings/frontends")
+    expect(screen.queryByTestId("settings-user-theme")).toBeNull()
+    expect(screen.queryByRole("link", { name: "FrontendManager.ManageThemes" })).toBeNull()
+    for (const link of screen.queryAllByRole("link")) {
+        expect(link.getAttribute("href") ?? "").not.toContain("/frontends")
+    }
 })
 
 test("saving system settings keeps the theme chosen on the frontend page", async () => {

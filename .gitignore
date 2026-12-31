@@ -23,7 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 bun.lock
-pnpm-lock.yaml
 
 # Playwright
 /playwright-report

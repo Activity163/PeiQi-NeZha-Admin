@@ -4,7 +4,7 @@ import { ActionButtonGroup } from "@/components/action-button-group"
 import { BatchMoveServerIcon } from "@/components/batch-move-server-icon"
 import { CopyButton } from "@/components/copy-button"
 import { HeaderButtonGroup } from "@/components/header-button-group"
-import { InstallCommandsMenu } from "@/components/install-commands"
+import { InstallCommandsButton } from "@/components/install-commands"
 import { NoteMenu } from "@/components/note-menu"
 import { ServerCard } from "@/components/server"
 import { ServerConfigCard } from "@/components/server-config"
@@ -210,7 +210,7 @@ export default function ServerPage() {
                                             <ServerConfigCard sid={s.id} variant="ghost" menuItem />
                                         </DropdownMenuItem>
                                         <DropdownMenuItem asChild>
-                                            <InstallCommandsMenu uuid={s.uuid} menuItem />
+                                            <InstallCommandsButton uuid={s.uuid} menuItem />
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
@@ -293,7 +293,7 @@ export default function ServerPage() {
                         sid={selectedRows.map((r) => r.original.id)}
                         className="shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] bg-yellow-600 text-white hover:bg-yellow-500 dark:hover:bg-yellow-700 rounded-lg"
                     />
-                    <InstallCommandsMenu className="shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] bg-blue-700 text-white hover:bg-blue-600 dark:hover:bg-blue-800 rounded-lg" />
+                    <InstallCommandsButton className="shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] bg-blue-700 text-white hover:bg-blue-600 dark:hover:bg-blue-800 rounded-lg" />
                 </HeaderButtonGroup>
             </div>
             <div className="rounded-md border overflow-x-auto">

@@ -68,6 +68,19 @@ export const sleep = (ms: number) => {
     return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+/** Human-readable byte size used by the database maintenance page. */
+export function formatBytes(n: number | undefined): string {
+    if (n === undefined || !Number.isFinite(n)) return "-"
+    const units = ["B", "KiB", "MiB", "GiB"]
+    let v = n
+    let i = 0
+    while (v >= 1024 && i < units.length - 1) {
+        v /= 1024
+        i++
+    }
+    return `${i === 0 ? v : v.toFixed(1)} ${units[i]}`
+}
+
 export const fm = {
     parseFMList: async (buf: ArrayBufferLike) => {
         const dataView = new DataView(buf)

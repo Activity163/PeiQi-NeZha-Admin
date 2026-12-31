@@ -21,27 +21,37 @@ function renderNav(path = "/dashboard/settings") {
     )
 }
 
-test("admins get every settings page as links in three groups on one scrollable row", () => {
+const RETAINED_SETTINGS_LINKS: string[][] = [
+    ["/dashboard/settings", "/dashboard/settings/database"],
+    ["/dashboard/settings/online-user", "/dashboard/settings/waf"],
+]
+
+test("admins get the four retained settings pages as links in two groups on one scrollable row", () => {
     mocks.auth = { profile: { role: 0 } }
     renderNav()
-    const nav = screen.getByRole("navigation")
+    const nav = screen.getByRole("navigation", { name: "Settings" })
     const groups = within(nav).getAllByRole("group")
     expect(
         groups.map((g) =>
             within(g)
                 .getAllByRole("link")
-                .map((a) => a.getAttribute("href")),
+                .map((a) => [a.getAttribute("href"), a.textContent]),
         ),
     ).toEqual([
         [
-            "/dashboard/settings",
-            "/dashboard/settings/frontends",
-            "/dashboard/settings/backup",
-            "/dashboard/settings/database",
+            ["/dashboard/settings", "Settings"],
+            ["/dashboard/settings/database", "Database.Tab"],
         ],
-        ["/dashboard/settings/user", "/dashboard/settings/online-user", "/dashboard/settings/waf"],
-        ["/dashboard/settings/api-tokens", "/dashboard/settings/mcp-oauth"],
+        [
+            ["/dashboard/settings/online-user", "OnlineUser"],
+            ["/dashboard/settings/waf", "WAF"],
+        ],
     ])
+    expect(
+        groups.flatMap((g) => within(g).getAllByRole("link").map((a) => a.getAttribute("href"))),
+    ).toEqual(RETAINED_SETTINGS_LINKS.flat())
+    // One divider between the two groups, none inside them.
+    expect(nav.querySelectorAll('span[aria-hidden="true"]')).toHaveLength(1)
     // Labels stay on one line and the row scrolls instead of squeezing them.
     expect(nav.className).toContain("overflow-x-auto")
     for (const link of within(nav).getAllByRole("link")) {
@@ -49,24 +59,30 @@ test("admins get every settings page as links in three groups on one scrollable 
     }
 })
 
-test("only the current page is marked, the settings root does not match its children", () => {
+test.each([
+    ["/dashboard/settings", "/dashboard/settings"],
+    ["/dashboard/settings/database", "/dashboard/settings/database"],
+    ["/dashboard/settings/online-user", "/dashboard/settings/online-user"],
+    ["/dashboard/settings/waf", "/dashboard/settings/waf"],
+])("only the current page is marked at %s (the settings root does not match its children)", (path, expected) => {
     mocks.auth = { profile: { role: 0 } }
-    renderNav("/dashboard/settings/backup")
+    renderNav(path)
     const current = screen
         .getAllByRole("link")
         .filter((a) => a.getAttribute("aria-current") === "page")
-    expect(current.map((a) => a.getAttribute("href"))).toEqual(["/dashboard/settings/backup"])
+    expect(current.map((a) => a.getAttribute("href"))).toEqual([expected])
+    if (expected !== "/dashboard/settings") {
+        const root = screen.getByRole("link", { name: "Settings" })
+        expect(root.getAttribute("aria-current")).toBeNull()
+    }
 })
 
-test("members only see their two pages, without group dividers", () => {
+test("members have no settings pages, links or group dividers", () => {
     mocks.auth = { profile: { role: 1 } }
-    renderNav("/dashboard/settings/api-tokens")
-    const nav = screen.getByRole("navigation")
-    expect(within(nav).getAllByRole("group")).toHaveLength(1)
-    expect(
-        within(nav)
-            .getAllByRole("link")
-            .map((a) => a.getAttribute("href")),
-    ).toEqual(["/dashboard/settings/api-tokens", "/dashboard/settings/mcp-oauth"])
-    expect(nav.querySelector('a[href="/dashboard/settings/database"]')).toBeNull()
+    renderNav("/dashboard/settings")
+    const nav = screen.getByRole("navigation", { name: "Settings" })
+    expect(within(nav).queryAllByRole("group")).toHaveLength(0)
+    expect(within(nav).queryAllByRole("link")).toHaveLength(0)
+    expect(nav.querySelector("a")).toBeNull()
+    expect(nav.querySelectorAll("span")).toHaveLength(0)
 })

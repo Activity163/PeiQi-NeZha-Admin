@@ -9,8 +9,8 @@ interface SettingsPage {
     label: string
 }
 
-// Nine segmented tabs squeezed long translations together. The pages are
-// links on one row, grouped by topic, and the row scrolls on narrow screens.
+// The lean panel keeps four settings pages as links on one row, grouped by
+// topic; the row scrolls on narrow screens. Members have no settings pages.
 export const SettingsTab = ({ className }: { className?: string }) => {
     const { t } = useTranslation()
     const { profile } = useAuth()

@@ -1,5 +1,4 @@
 import { ProfileCard } from "@/components/profile"
-import { UserCard } from "@/components/user"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, test, vi } from "vitest"
 
@@ -11,13 +10,6 @@ vi.mock("sonner", () => ({ toast: vi.fn() }))
 
 afterEach(() => {
     cleanup()
-})
-
-test("the new user dialog masks the password", () => {
-    render(<UserCard mutate={vi.fn()} />)
-    fireEvent.click(screen.getByRole("button"))
-
-    expect(screen.getByLabelText("Password").getAttribute("type")).toBe("password")
 })
 
 test("the profile dialog masks the current and the new password", () => {

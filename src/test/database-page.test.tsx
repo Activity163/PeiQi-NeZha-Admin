@@ -184,9 +184,13 @@ test("30 days is the default and the cleanup runs only after two confirmations",
     expect(screen.getByTestId("database-confirm-impact").textContent).toContain(
         "Database.Confirm.OnlineImpact",
     )
-    expect(screen.getByText("Database.Confirm.GoBackup").getAttribute("href")).toBe(
-        "/dashboard/settings/backup",
-    )
+    // The lean panel has no backup page: the final confirmation must not send
+    // users to a removed /dashboard/settings/backup route.
+    const finalDialog = screen.getByRole("alertdialog")
+    expect(within(finalDialog).queryByText("Database.Confirm.GoBackup")).toBeNull()
+    for (const link of within(finalDialog).queryAllByRole("link")) {
+        expect(link.getAttribute("href") ?? "").not.toContain("/backup")
+    }
     expect(mocks.start).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByText("Database.Confirm.Run"))
